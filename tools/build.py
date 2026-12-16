@@ -22,7 +22,17 @@ import json, re, sys, datetime as dt
 
 def d(s): return dt.datetime.fromisoformat(s[:19])
 
+def plain(body):
+    import html
+    b = body or ''
+    if '<' in b:
+        b = re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', '', b)
+        b = re.sub(r'(?i)<br\s*/?>|</(div|p|li|tr|h\d)>', '\n', b)
+        b = html.unescape(re.sub(r'<[^>]+>', '', b)).replace('\xa0', ' ')
+    return b
+
 def parse_web(body):
+    body = plain(body)
     m = re.search(r'===\s*WEBSITE\s*===(.*?)(===|$)', body or '', re.S | re.I)
     if not m: return {}
     out = {}
